@@ -1,35 +1,31 @@
-import sys
-
-from supervis import LogisticRegression
-
-from data import data_reg
-
-
-model = LogisticRegression()
-
-
 """
-Script to train and evaluate classification models.
-This file will handle data loading, model training, and saving results.
+Train logistic regression on the breast cancer data.
+Run from the repo root:  python -m run.train
 """
 
-def train_model(data, model_type,_epochs,dec):
-    print(f"Training model of type: {model_type}")
-    for epochs in range(_epochs):
-        sum_error = 0
-        for n in train:
-            classify = model.sigmoid(n)
-            y_hat = model.predict_proba(classify)
-            loss = model.binary_cross_entropy()
-            
-            
+from supervis.logre import LogisticRegression
+from data.data_reg import X_train_scaled, realy_train, X_val_scaled, realy_val, X_test_scaled, realy_test
 
 
-        
-    return "
+def train_model(model, x_train, y_train, x_val, y_val, epochs=20, lr=0.01):
+    model.init_params(x_train.shape[1])
+
+    for epoch in range(epochs):
+        for x, y in zip(x_train, y_train):
+            y_hat = model.predict_proba(x)
+            error = y_hat - y
+            model.weight -= lr * error * x
+            model.bias -= lr * error
+
+        train_loss = model.binary_cross_entropy(y_train, model.predict_proba(x_train))
+        val_loss = model.binary_cross_entropy(y_val, model.predict_proba(x_val))
+        print(f"epoch {epoch}: train loss {train_loss:.4f}, val loss {val_loss:.4f}")
+
+    return model
+
 
 if __name__ == "__main__":
-    # Example usage
-    # data = load_data()
-    # trained = train_model(data, "LogisticRegression")
-    pass
+    model = train_model(LogisticRegression(), X_train_scaled, realy_train, X_val_scaled, realy_val)
+
+    accuracy = (model.predict(X_test_scaled) == realy_test).mean()
+    print(f"test accuracy: {accuracy:.4f}")
