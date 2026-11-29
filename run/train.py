@@ -27,5 +27,12 @@ def train_model(model, x_train, y_train, x_val, y_val, epochs=20, lr=0.01):
 if __name__ == "__main__":
     model = train_model(LogisticRegression(), X_train_scaled, realy_train, X_val_scaled, realy_val)
 
-    accuracy = (model.predict(X_test_scaled) == realy_test).mean()
+    predictions = model.predict(X_test_scaled)
+
+    correct = 0
+    for pred, true in zip(predictions, realy_test):
+        if pred == true:
+            correct += 1
+
+    accuracy = correct / len(realy_test)
     print(f"test accuracy: {accuracy:.4f}")
